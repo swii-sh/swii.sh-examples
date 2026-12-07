@@ -16,7 +16,7 @@ See the full documentation at [swii.sh/docs](https://swii.sh/docs/).
 ## 30-second test with the CLI
 
 ```bash
-export SWIISH_GATEWAY=swii.sh:5858
+export SWIISH_GATEWAY=edge.swii.sh:5858
 export SWIISH_NETWORK_ID=my-network
 export SWIISH_AUTH_TOKEN=swt1....
 
