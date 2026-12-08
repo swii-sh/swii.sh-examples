@@ -3,8 +3,9 @@ use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    // Reads SWIISH_GATEWAY, SWIISH_NETWORK_ID, SWIISH_AUTH_TOKEN, and optional
-    // SWIISH_PORTAL_TLS_ENABLED / SWIISH_PORTAL_SNI from the environment.
+    // Reads SWIISH_GATEWAY, SWIISH_ORG (or SWIISH_NETWORK_ID), SWIISH_AUTH_TOKEN, and optional
+    // SWIISH_DOMAIN (for <name>.<domain>) or SWIISH_PORTAL_TLS_ENABLED / SWIISH_PORTAL_SNI.
+    // Serves at https://<name>.<org>.swii.sh (or https://<name>.<domain> when SWIISH_DOMAIN is set).
     let config = Config::builder().name("rust-demo").build();
     let listener = SwiishListener::bind(config).await?;
     println!("Listening over swiish");
