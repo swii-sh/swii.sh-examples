@@ -10,26 +10,38 @@ See the full documentation at [swii.sh/docs](https://swii.sh/docs/).
 |---|---|---|---|---|
 | Runs in-process as an SDK (no sidecar) | Yes (Go, TS, Python, Rust) | Go/Rust/JS/Py | Agent only | Daemon only |
 | Cryptographically verified user identity in your handler | Yes (`StreamAuthorizationProof`) | Headers only | JWT header | Headers only |
-| Automatic custom-domain ACME with `allowed_domains` | Yes (memory / disk / S3) | Paid SaaS | Cloudflare DNS required | `ts.net` only |
-| Stateless app auth (no database lookup) | Yes (`swt1.` AEAD tokens / mTLS) | API keys | Tunnel tokens | Tailnet state |
+| Multitenant isolation with zero user/org database | Yes (AES-256-GCM DNS TXT + isolated runtimes) | SaaS DB | SaaS DB | Tailnet control plane |
+| Custom-domain TLS (`<name>.<domain>`, no org slug) | 5 modes (`managed_acme`, `custom_acme`, `byoc`, `ssm`, `passthrough`) | Paid SaaS | Cloudflare DNS required | `ts.net` only |
+| Stateless app auth (no database lookup) | Yes (org-bound `swt1.` AEAD tokens / mTLS) | API keys | Tunnel tokens | Tailnet state |
 
 ## 30-second test with the CLI
 
 ```bash
+# Authenticate once for an organization (stored in ~/.config/swiish/credentials.json)
+swiish login --org acme
+
+# Manage multiple organizations locally
+swiish org list
+swiish org use acme
+
+# Expose any local server on your org's subdomain (https://my-app.acme.swii.sh):
+swiish share :3000 --name my-app --org acme
+
+# Or on a verified org custom domain (https://my-app.acme.com — no org slug):
+swiish share :3000 --name my-app --org acme --domain acme.com
+```
+
+Or pass environment variables directly (e.g. in CI or containers):
+
+```bash
 export SWIISH_GATEWAY=edge.swii.sh:5858
-export SWIISH_NETWORK_ID=my-network
+export SWIISH_ORG=acme
 export SWIISH_AUTH_TOKEN=swt1....
-
-# Expose any local server on the swii.sh domain:
-swiish share :3000 --name my-app
-
-# Or on your own custom domain (point CNAME app.example.com -> swii.sh):
-swiish share :3000 --name my-app --tls --sni app.example.com
 ```
 
 ## Embedded SDK examples
 
-All four examples read the same environment variables (`SWIISH_GATEWAY`, `SWIISH_NETWORK_ID`, `SWIISH_AUTH_TOKEN`, `SWIISH_PORTAL_NAME`, and optionally `SWIISH_PORTAL_TLS_ENABLED=true` + `SWIISH_PORTAL_SNI=app.example.com`).
+All four examples read the same environment variables (`SWIISH_GATEWAY`, `SWIISH_ORG` or `SWIISH_NETWORK_ID`, `SWIISH_AUTH_TOKEN`, `SWIISH_PORTAL_NAME`, and optionally `SWIISH_DOMAIN=acme.com` or `SWIISH_PORTAL_TLS_ENABLED=true` + `SWIISH_PORTAL_SNI=app.acme.com`).
 
 - **Go** ([`go-http/main.go`](go-http/main.go)) — `swiish.ListenAndServeHTTP` + `swiish.RequestIdentity(r)` via [`swii-sh/swii.sh-sdk-go`](https://github.com/swii-sh/swii.sh-sdk-go)
   ```bash
